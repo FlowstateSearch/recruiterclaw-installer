@@ -1,12 +1,12 @@
 #!/bin/bash
-# ─────────────────────────────────────────────────────────
+# ---------------------------------------------------------
 # RecruiterClaw Public Bootstrap
 #
 # This is safe to host publicly. It contains no product code and no secrets.
 # It downloads the install helper scripts, creates a per-client read-only
 # GitHub deploy key, clones the private RecruiterClaw repo via SSH, then
 # hands off to rc-install.sh.
-# ─────────────────────────────────────────────────────────
+# ---------------------------------------------------------
 
 set -e
 

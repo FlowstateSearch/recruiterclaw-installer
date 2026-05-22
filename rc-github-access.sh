@@ -1,11 +1,11 @@
 #!/bin/bash
-# ─────────────────────────────────────────────────────────
+# ---------------------------------------------------------
 # RecruiterClaw GitHub Access Prep
 #
 # Run this on the client Mac before cloning RecruiterClaw.
 # It creates a per-client read-only SSH deploy key and configures
 # a host alias so auto-update can pull without a personal access token.
-# ─────────────────────────────────────────────────────────
+# ---------------------------------------------------------
 
 set -e
 
