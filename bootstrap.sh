@@ -75,6 +75,34 @@ if ! command -v git >/dev/null 2>&1; then
   brew install git
 fi
 
+# Ensure Node is present BEFORE any npm install -g attempts.
+# Some Macs ship with Node from the official nodejs.org .pkg installer,
+# which puts /usr/local/lib/node_modules under root ownership. That breaks
+# `npm install -g` with EACCES later in rc-install.sh. We catch both cases:
+#   1. No Node at all -> brew install (user-owned prefix).
+#   2. Node exists but npm prefix is root-owned -> redirect npm to ~/.npm-global.
+if ! command -v node >/dev/null 2>&1; then
+  echo -e "${YELLOW}  Installing Node.js (via Homebrew, user-owned)...${NC}"
+  brew install node
+fi
+
+NPM_PREFIX="$(npm config get prefix 2>/dev/null || echo /usr/local)"
+NPM_MOD_DIR="$NPM_PREFIX/lib/node_modules"
+if [ -d "$NPM_MOD_DIR" ] && [ ! -w "$NPM_MOD_DIR" ]; then
+  echo -e "${YELLOW}  npm global prefix is not writable ($NPM_MOD_DIR).${NC}"
+  echo -e "${YELLOW}  Redirecting npm to user-owned ~/.npm-global to avoid sudo + EACCES.${NC}"
+  mkdir -p "$HOME/.npm-global"
+  npm config set prefix "$HOME/.npm-global" >/dev/null
+  if [ -f "$HOME/.zprofile" ]; then
+    grep -q 'HOME/.npm-global/bin' "$HOME/.zprofile" 2>/dev/null || \
+      echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> "$HOME/.zprofile"
+  else
+    echo 'export PATH="$HOME/.npm-global/bin:$PATH"' > "$HOME/.zprofile"
+  fi
+  export PATH="$HOME/.npm-global/bin:$PATH"
+  echo -e "${GREEN}  npm prefix set to $HOME/.npm-global (added to PATH).${NC}"
+fi
+
 mkdir -p "$BOOT_DIR"
 
 echo ""
